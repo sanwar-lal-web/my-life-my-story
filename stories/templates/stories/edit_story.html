@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Story | My Life My Story</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #faf7f2;
+            color: #292524;
+            font-family: Georgia, serif;
+        }
+
+        .navbar {
+            background: white;
+        }
+
+        .brand {
+            color: #8b4513;
+            font-size: 23px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .edit-card {
+            max-width: 800px;
+            margin: 45px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 5px 25px #0000000b;
+        }
+
+        .section-title {
+            color: #663c25;
+            font-weight: bold;
+        }
+
+        .current-image {
+            max-width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 12px;
+        }
+
+        footer {
+            background: #29231f;
+            color: #eee4da;
+            padding: 22px;
+            text-align: center;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar shadow-sm">
+    <div class="container py-3">
+        <a href="{% url 'home' %}" class="brand">
+            My Life My Story
+        </a>
+
+        <a href="{% url 'my_stories' %}"
+           class="btn btn-outline-dark btn-sm">
+            My Stories
+        </a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="edit-card">
+
+        <h1 class="section-title mb-2">Edit Your Story</h1>
+
+        <p class="text-secondary mb-4">
+            अपनी कहानी की जानकारी यहाँ अपडेट करें।
+        </p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                     role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label for="title" class="form-label">
+                    Story Title
+                </label>
+
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    class="form-control"
+                    value="{{ story.title }}"
+                    maxlength="200"
+                    required
+                >
+            </div>
+
+            <div class="mb-3">
+                <label for="language" class="form-label">
+                    Story Language
+                </label>
+
+                <select id="language" name="language"
+                        class="form-select" required>
+                    <option value="hi"
+                        {% if story.language == "hi" %}selected{% endif %}>
+                        Hindi
+                    </option>
+
+                    <option value="en"
+                        {% if story.language == "en" %}selected{% endif %}>
+                        English
+                    </option>
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label for="content" class="form-label">
+                    Story Content
+                </label>
+
+                <textarea
+                    id="content"
+                    name="content"
+                    class="form-control"
+                    rows="10"
+                    required
+                >{{ story.content }}</textarea>
+            </div>
+
+
+            {% if story.image %}
+                <div class="mb-3">
+                    <label class="form-label">
+                        Current Image
+                    </label>
+
+                    <div>
+                        <img
+                            src="{{ story.image.url }}"
+                            alt="{{ story.title }}"
+                            class="current-image"
+                        >
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="mb-3">
+                <label for="image" class="form-label">
+                    Change Story Image (Optional)
+                </label>
+
+                <input
+                    type="file"
+                    name="image"
+                    id="image"
+                    class="form-control"
+                    accept="image/jpeg,image/png,image/webp"
+                >
+
+                <div class="form-text">
+                    JPG, PNG या WEBP चुनें। अधिकतम आकार 5 MB है।
+                </div>
+            </div>
+
+            {% if story.image %}
+                <div class="form-check mb-4">
+                    <input
+                        type="checkbox"
+                        name="remove_image"
+                        id="remove_image"
+                        class="form-check-input"
+                    >
+
+                    <label for="remove_image"
+                           class="form-check-label">
+                        Remove Current Image
+                    </label>
+                </div>
+            {% endif %}
+
+        <div class="form-check mb-4">
+          <input
+             type="checkbox"
+             name="is_published"
+             id="is_published"
+             class="form-check-input"
+             {% if story.is_published %}checked{% endif %}
+        >
+
+           <label for="is_published" class="form-check-label">
+             Publish this story
+           </label>
+        <div class="form-text">
+            Check this box to make your story visible to everyone.
+            Uncheck it to save as a draft.
+        </div>
+    </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-dark px-4">
+                    Update Story
+                </button>
+
+                <a href="{% url 'my_stories' %}"
+                   class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<footer>
+    <p class="mb-1">My Life My Story</p>
+    <small>Every story matters. © 2026</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

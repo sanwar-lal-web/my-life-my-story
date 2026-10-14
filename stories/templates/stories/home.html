@@ -1,0 +1,286 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Life My Story</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #faf7f2;
+            color: #292524;
+            font-family: Georgia, serif;
+        }
+
+        .navbar { background: #fff; }
+
+        .navbar-toggler {
+    border-color: #8b4513;
+}
+
+.navbar-toggler:focus {
+    box-shadow: 0 0 0 0.15rem rgba(139, 69, 19, 0.25);
+}
+
+        .brand {
+            font-size: 24px;
+            font-weight: bold;
+            color: #8b4513;
+        }
+
+        .hero {
+            padding: 90px 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #f5e6d3, #fffaf2);
+        }
+
+        .hero h1 {
+            font-size: clamp(36px, 6vw, 60px);
+            font-weight: bold;
+        }
+
+        .hero p {
+            max-width: 650px;
+            margin: 20px auto;
+            color: #62564d;
+            font-size: 18px;
+        }
+
+        .section-title {
+            font-weight: bold;
+            color: #663c25;
+        }
+
+        .story-card {
+            height: 100%;
+            border: 0;
+            border-radius: 16px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 5px 20px #0000000b;
+            transition: transform .2s;
+        }
+
+        .story-card:hover { transform: translateY(-5px); }
+
+        .story-card .card-body { padding: 24px; }
+
+        .story-tag {
+            color: #995c35;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .read-link {
+            color: #8b4513;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        footer {
+            background: #29231f;
+            color: #eee4da;
+            padding: 28px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg shadow-sm">
+    <div class="container py-2">
+        <a class="navbar-brand brand" href="{% url 'home' %}">
+            My Life My Story
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNav"
+                aria-controls="mainNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+            <div class="navbar-nav ms-auto align-items-lg-center">
+                <a class="nav-link" href="{% url 'home' %}">Home</a>
+                <a class="nav-link" href="#stories">Stories</a>
+                <a class="nav-link" href="#about">About</a>
+
+                {% if user.is_authenticated %}
+                    <a class="nav-link" href="{% url 'my_stories' %}">
+                        My Stories
+                    </a>
+
+                    <a class="btn btn-dark ms-lg-3 mt-2 mt-lg-0"
+                       href="{% url 'write_story' %}">
+                        Write a Story
+                    </a>
+
+                    <form method="post" action="{% url 'logout' %}"
+                          class="ms-lg-2 mt-2 mt-lg-0">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="btn btn-outline-danger">
+                            Logout
+                        </button>
+                    </form>
+                {% else %}
+                    <a class="nav-link" href="{% url 'login' %}">
+                        Login
+                    </a>
+
+                    <a class="btn btn-dark ms-lg-3 mt-2 mt-lg-0"
+                       href="{% url 'signup' %}">
+                        Sign Up
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <span class="story-tag">WELCOME TO MY WORLD</span>
+
+        <h1 class="mt-3">Every Life Has a Story.</h1>
+
+        <p>
+            Zindagi ke kuch pal, kuch yaadein aur dil ki kuch baatein.
+            Yahan padhiye kahaniyan Hindi aur English mein.
+        </p>
+
+        <a href="#stories" class="btn btn-dark btn-lg mt-2">
+            Explore Stories
+        </a>
+    </div>
+</section>
+
+<!-- Search and Language Filter -->
+<div class="container my-4">
+    <form method="GET" action="{% url 'home' %}">
+        <div class="row g-2">
+            <div class="col-md-6">
+                <input type="search" name="q"
+                       class="form-control"
+                       placeholder="Search stories by title..."
+                       value="{{ search_query }}">
+            </div>
+
+            <div class="col-md-3">
+                <select name="language" class="form-select">
+                    <option value="">All Languages</option>
+                    <option value="hi"
+                        {% if selected_language == "hi" %}selected{% endif %}>
+                        Hindi
+                    </option>
+                    <option value="en"
+                        {% if selected_language == "en" %}selected{% endif %}>
+                        English
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-md-3 d-grid">
+                <button type="submit" class="btn btn-dark">
+                    Search Stories
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Stories Section -->
+<section class="container py-5" id="stories">
+    <div class="text-center mb-5">
+        <span class="story-tag">WORDS FROM THE HEART</span>
+        <h2 class="section-title mt-2">Latest Stories</h2>
+        <p class="text-secondary">
+            Har kahani mein ek ehsaas chhupa hai.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        {% for story in stories %}
+            <div class="col-md-6 col-lg-4">
+                <article class="card story-card">
+                    {% if story.image %}
+                        <img src="{{ story.image.url }}"
+                             class="card-img-top"
+                             alt="{{ story.title }}"
+                             style="height: 210px; object-fit: cover;">
+                    {% endif %}
+
+                    <div class="card-body d-flex flex-column">
+                        <span class="story-tag">
+                            {{ story.get_language_display }}
+                        </span>
+
+                        <h3 class="h4 mt-3">{{ story.title }}</h3>
+
+                        <p class="text-secondary">
+                            {{ story.content|truncatewords:25 }}
+                        </p>
+
+                        <div class="mt-auto">
+                            <span class="small text-secondary">
+                                By {{ story.author.username }}
+                            </span>
+                            <br>
+
+                            <a href="{% url 'story_detail' story.slug %}"
+                               class="read-link d-inline-block mt-3">
+                                Read More →
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+        {% empty %}
+            <div class="col-12 text-center py-4">
+                <div class="alert alert-info">
+                    <h3 class="h4">No Stories Found</h3>
+                    <p class="mb-3">
+                        आपकी Search से मेल खाने वाली कोई कहानी नहीं मिली।
+                        कोई दूसरा Title या Language चुनकर देखें।
+                    </p>
+
+                    <a href="{% url 'home' %}" class="btn btn-dark">
+                        View All Stories
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- About Section -->
+<section class="container py-5 text-center" id="about">
+    <h2 class="section-title">About My Blog</h2>
+
+    <p class="text-secondary mx-auto mt-3" style="max-width: 650px;">
+        My Life My Story ek aisi jagah hai jahan main apne
+        experiences, thoughts aur life stories share karta hoon.
+        Har reader ka swagat hai.
+    </p>
+</section>
+
+<!-- Footer -->
+<footer>
+    <p class="mb-1">My Life My Story</p>
+    <small>Every story matters. © 2026</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

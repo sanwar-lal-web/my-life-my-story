@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Stories | My Life My Story</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'home' %}">
+            My Life My Story
+        </a>
+        <a href="{% url 'write_story' %}" class="btn btn-warning">
+            Write a Story
+        </a>
+    </div>
+</nav>
+
+<div class="container py-5">
+    
+    <h1 class="mb-2">My Stories</h1>
+    <p class="text-muted mb-4">Your personal stories in one place.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-info">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% for story in stories %}
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+
+    {% if story.image %}
+        <img
+           src="{{ story.image.url }}"
+           alt="{{ story.title }}"
+           class="img-fluid rounded mb-3"
+           style="max-height: 300px; object-fit: cover;"
+    >
+    {% endif %}
+
+                <p class="text-muted">
+                    Language: {{ story.get_language_display }} 
+                    {{ story.created_at|date:"d M Y" }}
+                </p>
+
+                <p>
+                    {{ story.content|truncatewords:30 }}
+                </p>
+
+               {% if story.is_published %}
+    <span class="badge bg-success">Published</span>
+
+    <a href="{% url 'story_detail' story.slug %}"
+       class="btn btn-primary btn-sm ms-2">
+        Read Story
+    </a>
+{% else %}
+    <span class="badge bg-secondary">Draft</span>
+{% endif %}
+
+<a href="{% url 'edit_story' story.slug %}"
+   class="btn btn-warning btn-sm ms-2">
+    Edit Story
+</a>
+
+<a href="{% url 'delete_story' story.slug %}"
+   class="btn btn-danger btn-sm ms-2">
+    Delete Story
+</a>
+            </div>
+        </div>
+    {% empty %}
+        <div class="alert alert-info">
+            You haven't written any stories yet.
+            <a href="{% url 'write_story' %}">Write your first story</a>.
+        </div>
+    {% endfor %}
+
+    <a href="{% url 'home' %}" class="btn btn-outline-dark mt-3">
+        Back to Home
+    </a>
+</div>
+
+</body>
+</html>
