@@ -1,12 +1,12 @@
-# My Life My Story
+My Life My Story
 
 A personal story publishing website built with Python and Django.
 
-## About the Project
+About the Project
 
-My Life My Story is a web application where users can write, publish, edit, and read personal stories. The website supports Hindi and English stories.
+My Life My Story is a web application where users can write, publish, edit, and read personal stories. It supports both Hindi and English stories.
 
-## Features
+Features
 
 - User registration and login
 - Create and publish stories
@@ -17,74 +17,57 @@ My Life My Story is a web application where users can write, publish, edit, and 
 - Upload story images
 - Django admin integration
 
-## Technologies Used
+Technologies Used
 
 - Python
 - Django
 - MySQL
-- HTML
-- CSS
-- JavaScript
+- HTML, CSS and JavaScript
 - Bootstrap
 - Git and GitHub
 
-## Project Structure
+Project Structure
 
-- `my_life_my_story/` — Django project configuration
-- `stories/` — Stories application
-- `manage.py` — Django management commands
-- `requirements.txt` — Python dependencies
+- "my_life_my_story/" — Django project configuration
+- "stories/" — Stories application
+- "manage.py" — Django management commands
+- "requirements.txt" — Python dependencies
 
-## Setup Instructions
+Run Locally
 
 1. Clone the repository:
+   
+   "git clone https://github.com/sanwar-lal-web/my-life-my-story.git"
 
-   ```bash
-   git clone https://github.com/sanwar-lal-web/my-life-my-story.git
-   cd my-life-my-story
-   ```
+2. Open the project folder:
+   
+   "cd my-life-my-story"
 
-2. Create and activate a virtual environment:
+3. Create a virtual environment:
+   
+   "python -m venv venv"
 
-   ```bash
-   python -m venv venv
-   ```
+4. Activate it on Windows:
+   
+   ".\venv\Scripts\Activate.ps1"
 
-   Windows PowerShell:
+5. Install dependencies:
+   
+   "pip install -r requirements.txt"
 
-   ```powershell
-   .\venv\Scripts\Activate.ps1
-   ```
+6. Configure your local ".env" file with the required secret key and database settings. Never upload ".env" or passwords to GitHub.
 
-3. Install dependencies:
+7. Apply migrations:
+   
+   "python manage.py migrate"
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+8. Start the development server:
+   
+   "python manage.py runserver"
 
-4. Configure your environment variables in a local `.env` file. Set `DJANGO_SECRET_KEY` and `DB_PASSWORD`. Configure the database settings as required.
+9. Open "http://127.0.0.1:8000/" in your browser.
 
-5. Apply migrations:
-
-   ```bash
-   python manage.py migrate
-   ```
-
-6. Start the development server:
-
-   ```bash
-   python manage.py runserver
-   ```
-
-7. Open `http://127.0.0.1:8000/` in your browser.
-
-## Security
-
-- Keep secret keys and database passwords out of source control.
-- Never commit your `.env` file.
-- Configure your database credentials before running the application.
-
-## Author
+Author
 
 Sanwar Lal
 
